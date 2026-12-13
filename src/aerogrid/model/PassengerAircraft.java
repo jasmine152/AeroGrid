@@ -20,14 +20,6 @@ public class PassengerAircraft extends Aircraft {
         return getBasicInfo() + " | Type: Passenger | Capacity: " + passengerCapacity + " seats";
     }
 
-    @Override
-    public void displaySpecifications() {
-        System.out.println("[Passenger Aircraft Specs] ID: " + getAircraftId() + 
-                           ", Model: " + getModel() + 
-                           ", Airline: " + getAirline() + 
-                           ", Passenger Seats: " + passengerCapacity);
-    }
-
     public int getPassengerCapacity() {
         return passengerCapacity;
     }

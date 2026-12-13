@@ -30,7 +30,7 @@ public class Main {
         System.out.println("      AEROGRID: AIRPORT GROUND OPERATIONS CONTROL CONSOLE         ");
         System.out.println("==================================================================");
 
-        // 1. Read configuration using StreamTokenizer 
+        // 1. Read configuration from data/aerogrid.cfg
         ConfigReaderUtil config = new ConfigReaderUtil("data/aerogrid.cfg");
         String airportName = config.getString("airport_name", "AeroGrid International Airport");
         System.out.println("Initializing system for: " + airportName);
@@ -144,16 +144,16 @@ public class Main {
     private static void handleAddFlight() {
         System.out.println("\n--- [1. Add New Flight] ---");
         System.out.print("Enter Flight Number (e.g., AI-101): ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         System.out.print("Enter Airline Name (e.g., Air India): ");
-        String airline = scanner.nextLine().trim();
+        String airline = scanner.nextLine();
 
         System.out.print("Enter Source City (e.g., Delhi): ");
-        String source = scanner.nextLine().trim();
+        String source = scanner.nextLine();
 
         System.out.print("Enter Destination City (e.g., Mumbai): ");
-        String destination = scanner.nextLine().trim();
+        String destination = scanner.nextLine();
 
         System.out.println("Select Priority Level:");
         System.out.println(" 1. Emergency (Highest Priority)");
@@ -203,7 +203,7 @@ public class Main {
     private static void handleUpdateFlightStatus() {
         System.out.println("\n--- [3. Update Flight Status] ---");
         System.out.print("Enter Flight Number to update (e.g., AI-101): ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         System.out.println("Select New Status:");
         System.out.println(" 1. Scheduled\n 2. Boarding\n 3. Departed\n 4. Delayed\n 5. Cancelled");
@@ -231,7 +231,7 @@ public class Main {
     private static void handleCancelFlight() {
         System.out.println("\n--- [4. Cancel Flight] ---");
         System.out.print("Enter Flight Number to cancel: ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         boolean cancelled = airportService.cancelFlight(flightNumber);
         if (cancelled) {
@@ -246,13 +246,13 @@ public class Main {
     private static void handleAddPassenger() {
         System.out.println("\n--- [5. Add Passenger] ---");
         System.out.print("Enter Passenger Name: ");
-        String name = scanner.nextLine().trim();
+        String name = scanner.nextLine();
 
         System.out.print("Enter Flight Number (e.g., AI-101): ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         System.out.print("Enter Seat Number (e.g., 14B): ");
-        String seatNumber = scanner.nextLine().trim();
+        String seatNumber = scanner.nextLine();
 
         int age = readIntChoice("Enter Passenger Age: ");
 
@@ -269,7 +269,7 @@ public class Main {
     private static void handleViewPassengers() {
         System.out.println("\n--- [6. View Passengers] ---");
         System.out.print("Enter Flight Number to view (or press ENTER for all passengers): ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         List<Passenger> passengers;
         if (flightNumber.isEmpty()) {
@@ -297,10 +297,10 @@ public class Main {
     private static void handleAllocateGate() throws AirportException {
         System.out.println("\n--- [7. Allocate Gate] ---");
         System.out.print("Enter Flight Number: ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         System.out.print("Enter Preferred Gate (leave blank for automatic allocation): ");
-        String preferred = scanner.nextLine().trim();
+        String preferred = scanner.nextLine();
 
         Gate allocatedGate = airportService.allocateGateToFlight(flightNumber, preferred);
         System.out.println("\nRecord updated successfully.");
@@ -311,7 +311,7 @@ public class Main {
     private static void handleManageRunway() {
         System.out.println("\n--- [8. Manage Runway (Multithreading Simulation)] ---");
         System.out.print("Enter Flight Number: ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         System.out.println("Select Operation Type:\n 1. Takeoff\n 2. Landing");
         int op = readIntChoice("Choose operation [1-2]: ");
@@ -324,14 +324,14 @@ public class Main {
     private static void handleManageBaggage() {
         System.out.println("\n--- [9. Manage Baggage (Producer-Consumer Multithreading)] ---");
         System.out.print("Enter Flight Number: ");
-        String flightNumber = scanner.nextLine().trim();
+        String flightNumber = scanner.nextLine();
 
         airportService.simulateBaggageProducerConsumer(flightNumber);
         System.out.println("Data saved successfully in MySQL database (Table: baggage).");
     }
 
     private static void handleViewFlightReports() {
-        System.out.println("\n--- [10. Flight Reports (Java Streams)] ---");
+        System.out.println("\n--- [10. Flight Reports] ---");
         airportService.displayFlightReports();
     }
 
@@ -343,7 +343,7 @@ public class Main {
     private static int readIntChoice(String prompt) {
         System.out.print(prompt);
         while (true) {
-            String line = scanner.nextLine().trim();
+            String line = scanner.nextLine();
             try {
                 return Integer.parseInt(line);
             } catch (NumberFormatException e) {

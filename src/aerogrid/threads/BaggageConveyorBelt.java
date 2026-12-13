@@ -76,8 +76,4 @@ public class BaggageConveyorBelt {
     public synchronized boolean isProductionFinished() {
         return productionFinished && belt.isEmpty();
     }
-
-    public synchronized int getBeltSize() {
-        return belt.size();
-    }
 }

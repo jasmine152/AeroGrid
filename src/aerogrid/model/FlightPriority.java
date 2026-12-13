@@ -31,15 +31,14 @@ public enum FlightPriority {
     }
 
     /**
-     * Helper method to parse priority from user input string safely.
+     * Converts a text string (such as from the database) into a FlightPriority value.
      */
     public static FlightPriority fromString(String text) {
-        if (text == null || text.trim().isEmpty()) {
+        if (text == null || text.isEmpty()) {
             return NORMAL;
         }
-        String clean = text.trim().toUpperCase();
         for (FlightPriority p : values()) {
-            if (p.name().equalsIgnoreCase(clean) || p.displayName.equalsIgnoreCase(clean)) {
+            if (p.name().equalsIgnoreCase(text) || p.displayName.equalsIgnoreCase(text)) {
                 return p;
             }
         }

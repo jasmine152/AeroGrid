@@ -69,15 +69,14 @@ public class AirportService {
      * Throws InvalidDataException (unchecked) if inputs are invalid.
      */
     public boolean addFlight(String flightNumber, String airline, String source, String destination, FlightPriority priority) {
-        if (flightNumber == null || flightNumber.trim().isEmpty()) {
+        if (flightNumber == null || flightNumber.isEmpty()) {
             throw new InvalidDataException("Validation Error: Flight number cannot be empty!");
         }
-        if (source == null || source.trim().isEmpty() || destination == null || destination.trim().isEmpty()) {
+        if (source == null || source.isEmpty() || destination == null || destination.isEmpty()) {
             throw new InvalidDataException("Validation Error: Source and destination cities are required!");
         }
 
-        Flight flight = new Flight(flightNumber.trim().toUpperCase(), airline.trim(),
-                source.trim(), destination.trim(), priority);
+        Flight flight = new Flight(flightNumber.toUpperCase(), airline, source, destination, priority);
 
         boolean inserted = flightDAO.addFlight(flight);
         if (inserted) {
@@ -123,7 +122,7 @@ public class AirportService {
      * 5. Add Passenger: Checks flight existence in MySQL, then inserts passenger record.
      */
     public boolean addPassenger(String name, String flightNumber, String seatNumber, int age) {
-        if (name == null || name.trim().isEmpty()) {
+        if (name == null || name.isEmpty()) {
             throw new InvalidDataException("Validation Error: Passenger name cannot be empty!");
         }
         if (age <= 0 || age > 120) {
@@ -137,7 +136,7 @@ public class AirportService {
             return false;
         }
 
-        Passenger passenger = new Passenger(name.trim(), flightNumber.trim().toUpperCase(), seatNumber.trim().toUpperCase(), age);
+        Passenger passenger = new Passenger(name, flightNumber.toUpperCase(), seatNumber.toUpperCase(), age);
         boolean added = passengerDAO.addPassenger(passenger);
         if (added) {
             FileExportUtil.saveBinaryAuditLog("Passenger " + name + " booked on " + flightNumber, "data/audit.log");
@@ -167,8 +166,8 @@ public class AirportService {
         }
 
         Gate allocated;
-        if (preferredGate != null && !preferredGate.trim().isEmpty()) {
-            allocated = gateManager.allocateGate(flight, preferredGate.trim().toUpperCase());
+        if (preferredGate != null && !preferredGate.isEmpty()) {
+            allocated = gateManager.allocateGate(flight, preferredGate.toUpperCase());
         } else {
             allocated = gateManager.allocateGate(flight);
         }
@@ -194,11 +193,14 @@ public class AirportService {
             return;
         }
 
-        // Select first available runway, or assign the first runway
-        Runway selectedRunway = runways.stream()
-                .filter(Runway::isAvailable)
-                .findFirst()
-                .orElse(runways.get(0));
+        // Pick the first available runway, or default to the first runway
+        Runway selectedRunway = runways.get(0);
+        for (Runway r : runways) {
+            if (r.isAvailable()) {
+                selectedRunway = r;
+                break;
+            }
+        }
 
         // Create and start Runway thread
         RunwayThread rThread = new RunwayThread(flight, selectedRunway, operationType, runwayController);
@@ -243,7 +245,7 @@ public class AirportService {
     }
 
     /**
-     * 10. View Flight Reports: Uses Java Streams and Lambdas.
+     * 10. View Flight Reports: Displays flight counts by status.
      */
     public void displayFlightReports() {
         List<Flight> flights = flightDAO.getAllFlights();
@@ -251,7 +253,7 @@ public class AirportService {
     }
 
     /**
-     * 11. View Destination Reports & Statistics: Uses Java Streams.
+     * 11. View Destination Reports & Statistics: Displays top destinations and baggage stats.
      */
     public void displayDestinationReports() {
         List<Flight> flights = flightDAO.getAllFlights();
@@ -261,19 +263,7 @@ public class AirportService {
         reportGenerator.generateBaggageStatistics(baggage);
     }
 
-    public FlightPriorityQueue<Flight> getPriorityQueue() {
-        return priorityQueue;
-    }
-
-    public AircraftManager getAircraftManager() {
-        return aircraftManager;
-    }
-
     public ResourceDAO getResourceDAO() {
         return resourceDAO;
-    }
-
-    public BaggageDAO getBaggageDAO() {
-        return baggageDAO;
     }
 }

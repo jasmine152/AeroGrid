@@ -20,14 +20,6 @@ public class CargoAircraft extends Aircraft {
         return getBasicInfo() + " | Type: Cargo | Max Payload: " + maxPayloadKg + " kg";
     }
 
-    @Override
-    public void displaySpecifications() {
-        System.out.println("[Cargo Aircraft Specs] ID: " + getAircraftId() + 
-                           ", Model: " + getModel() + 
-                           ", Airline: " + getAirline() + 
-                           ", Cargo Capacity: " + maxPayloadKg + " kg");
-    }
-
     public int getMaxPayloadKg() {
         return maxPayloadKg;
     }

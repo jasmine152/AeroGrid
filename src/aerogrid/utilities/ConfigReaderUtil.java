@@ -1,87 +1,53 @@
 package aerogrid.utilities;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.StreamTokenizer;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Configuration reader utility using Java StreamTokenizer.
- * Reads token-by-token configurations from data/aerogrid.cfg.
- * Demonstrates:
- * - StreamTokenizer 
- * - File Handling 
+ * Reads airport settings from data/aerogrid.cfg.
  */
 public class ConfigReaderUtil {
 
     private final Map<String, String> configMap = new HashMap<>();
 
     public ConfigReaderUtil(String configFilePath) {
-        loadConfigWithStreamTokenizer(configFilePath);
+        loadConfig(configFilePath);
     }
 
     /**
-     * Parses configuration file using StreamTokenizer to separate word tokens and numbers.
+     * Reads the config file line by line and stores each key-value pair.
      */
-    public void loadConfigWithStreamTokenizer(String configFilePath) {
+    public void loadConfig(String configFilePath) {
         File file = new File(configFilePath);
         if (!file.exists()) {
             return;
         }
 
-        try (FileReader reader = new FileReader(file)) {
-            StreamTokenizer tokenizer = new StreamTokenizer(reader);
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                // Skip empty lines and comment lines starting with '#'
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
 
-            // Configure StreamTokenizer settings
-            tokenizer.commentChar('#');
-            tokenizer.wordChars('_', '_');
-            tokenizer.wordChars('-', '-');
-            tokenizer.wordChars('.', '.');
-
-            String currentKey = null;
-
-            while (tokenizer.nextToken() != StreamTokenizer.TT_EOF) {
-                if (tokenizer.ttype == StreamTokenizer.TT_WORD) {
-                    if (currentKey == null) {
-                        currentKey = tokenizer.sval.toLowerCase();
-                    } else {
-                        configMap.put(currentKey, tokenizer.sval);
-                        currentKey = null; // Reset for next key-value pair
-                    }
-                } else if (tokenizer.ttype == StreamTokenizer.TT_NUMBER) {
-                    if (currentKey != null) {
-                        // Store numeric token value (cast to int if whole number)
-                        double val = tokenizer.nval;
-                        if (val == (long) val) {
-                            configMap.put(currentKey, String.valueOf((long) val));
-                        } else {
-                            configMap.put(currentKey, String.valueOf(val));
-                        }
-                        currentKey = null;
-                    }
+                String[] parts = line.split(" ");
+                if (parts.length >= 2) {
+                    String key = parts[0].toLowerCase();
+                    String value = parts[1];
+                    configMap.put(key, value);
                 }
             }
         } catch (IOException e) {
-            System.err.println("Error reading config using StreamTokenizer: " + e.getMessage());
+            System.err.println("Error reading config file: " + e.getMessage());
         }
     }
 
     public String getString(String key, String defaultValue) {
         return configMap.getOrDefault(key.toLowerCase(), defaultValue);
-    }
-
-    public int getInt(String key, int defaultValue) {
-        try {
-            String val = configMap.get(key.toLowerCase());
-            return val != null ? Integer.parseInt(val) : defaultValue;
-        } catch (NumberFormatException e) {
-            return defaultValue;
-        }
-    }
-
-    public void printConfigSummary() {
-        System.out.println("Config Loaded via StreamTokenizer: " + configMap);
     }
 }

@@ -39,12 +39,4 @@ public class RunwayThread extends Thread {
 
         System.out.println("[Thread State: " + getState() + "] Completed operation for Flight " + flight.getFlightNumber());
     }
-
-    public Flight getFlight() {
-        return flight;
-    }
-
-    public Runway getRunway() {
-        return runway;
-    }
 }

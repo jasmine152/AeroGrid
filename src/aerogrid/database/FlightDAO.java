@@ -130,72 +130,7 @@ public class FlightDAO {
     }
 
     /**
-     * DELETE a flight record permanently from MySQL.
-     */
-    public boolean deleteFlight(String flightNumber) {
-        String sql = "DELETE FROM flights WHERE flight_number = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, flightNumber);
-            return pstmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("Database Error [deleteFlight]: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // --- Method Overloading Demonstration (Syllabus #8) ---
-
-    /**
-     * Overloaded method 1: Search flights by query string (flight number or airline).
-     */
-    public List<Flight> searchFlights(String query) {
-        List<Flight> results = new ArrayList<>();
-        String sql = "SELECT * FROM flights WHERE flight_number LIKE ? OR airline LIKE ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            String param = "%" + query + "%";
-            pstmt.setString(1, param);
-            pstmt.setString(2, param);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                while (rs.next()) {
-                    results.add(mapResultSetToFlight(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Database Error [searchFlights]: " + e.getMessage());
-        }
-        return results;
-    }
-
-    /**
-     * Overloaded method 2: Search flights by route (source AND destination).
-     */
-    public List<Flight> searchFlights(String source, String destination) {
-        List<Flight> results = new ArrayList<>();
-        String sql = "SELECT * FROM flights WHERE source = ? AND destination = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, source);
-            pstmt.setString(2, destination);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                while (rs.next()) {
-                    results.add(mapResultSetToFlight(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Database Error [searchFlights by route]: " + e.getMessage());
-        }
-        return results;
-    }
-
-    /**
-     * Helper to map a ResultSet row to a Flight object.
+     * Helper to convert a database row (ResultSet) into a Flight object.
      */
     private Flight mapResultSetToFlight(ResultSet rs) throws SQLException {
         int id = rs.getInt("flight_id");

@@ -62,8 +62,4 @@ public class AircraftManager {
             System.out.println(" [" + entry.getKey() + "] " + ac.getAircraftDetails());
         }
     }
-
-    public int getFleetSize() {
-        return aircraftFleet.size();
-    }
 }

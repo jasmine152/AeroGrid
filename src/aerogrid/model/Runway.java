@@ -9,24 +9,10 @@ public class Runway {
     private String runwayName;
     private boolean isAvailable;
 
-    public Runway() {}
-
     public Runway(String runwayId, String runwayName, boolean isAvailable) {
         this.runwayId = runwayId;
         this.runwayName = runwayName;
         this.isAvailable = isAvailable;
-    }
-
-    public synchronized boolean allocate() {
-        if (isAvailable) {
-            isAvailable = false;
-            return true;
-        }
-        return false;
-    }
-
-    public synchronized void release() {
-        isAvailable = true;
     }
 
     public String getRunwayId() {

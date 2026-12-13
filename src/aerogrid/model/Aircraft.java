@@ -14,13 +14,6 @@ public abstract class Aircraft {
     private String model;
     private String airline;
 
-    // Default constructor
-    public Aircraft() {
-        this.aircraftId = "UNKNOWN";
-        this.model = "Generic";
-        this.airline = "Generic Airlines";
-    }
-
     // Parameterized constructor
     public Aircraft(String aircraftId, String model, String airline) {
         this.aircraftId = aircraftId;
@@ -28,9 +21,8 @@ public abstract class Aircraft {
         this.airline = airline;
     }
 
-    // Abstract methods to be overridden by subclasses (Polymorphism & Abstraction)
+    // Abstract method implemented by subclasses (Polymorphism & Abstraction)
     public abstract String getAircraftDetails();
-    public abstract void displaySpecifications();
 
     // Concrete method common to all aircraft
     public String getBasicInfo() {

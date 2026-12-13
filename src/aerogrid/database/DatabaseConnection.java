@@ -5,65 +5,64 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
-
+import java.util.Scanner;
 
 /**
- * Reusable Database Connection Manager for MySQL using JDBC.
- * Connects to MySQL database named 'aerogrid' using MySQL Connector/J driver.
+ * Manages the MySQL database connection using JDBC.
  */
 public class DatabaseConnection {
 
-    // Default connection parameters (can be overridden by data/aerogrid.cfg)
+    // Default connection settings (updated from data/aerogrid.cfg if present)
     private static String dbHost = "localhost";
     private static String dbPort = "3306";
     private static String dbName = "aerogrid";
     private static String dbUser = "root";
     private static String dbPassword = "root";
 
-    private static boolean driverLoaded = false;
-
     static {
         loadConfiguration();
         try {
-            // Register MySQL JDBC Driver
+            // Load MySQL JDBC Driver
             Class.forName("com.mysql.cj.jdbc.Driver");
-            driverLoaded = true;
         } catch (ClassNotFoundException e) {
             System.err.println("WARNING: MySQL JDBC Driver (mysql-connector-j) not found on classpath!");
             System.err.println("Please ensure mysql-connector-j.jar is inside the lib/ folder.");
         }
     }
-    public static boolean isDriverLoaded() {
-    return driverLoaded;
-}
 
     /**
-     * Loads database credentials from configuration file if available.
+     * Reads database settings from data/aerogrid.cfg if the file exists.
      */
     private static void loadConfiguration() {
         File cfgFile = new File("data/aerogrid.cfg");
-        if (cfgFile.exists()) {
-            try (java.util.Scanner sc = new java.util.Scanner(cfgFile)) {
-                while (sc.hasNextLine()) {
-                    String line = sc.nextLine().trim();
-                    if (line.isEmpty() || line.startsWith("#")) continue;
-                    String[] parts = line.split("\\s+");
-                    if (parts.length >= 2) {
-                        String key = parts[0].toLowerCase();
-                        String val = parts[1];
-                        if (key.equals("db_host")) dbHost = val;
-                        else if (key.equals("db_port")) dbPort = val;
-                        else if (key.equals("db_name")) dbName = val;
-                        else if (key.equals("db_user")) dbUser = val;
-                        else if (key.equals("db_password")) dbPassword = val.equals("\"\"") ? "" : val;
-                    }
+        if (!cfgFile.exists()) {
+            return;
+        }
+
+        try (Scanner sc = new Scanner(cfgFile)) {
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
                 }
-            } catch (Exception ignored) {}
+                String[] parts = line.split(" ");
+                if (parts.length >= 2) {
+                    String key = parts[0].toLowerCase();
+                    String val = parts[1];
+                    if (key.equals("db_host")) dbHost = val;
+                    else if (key.equals("db_port")) dbPort = val;
+                    else if (key.equals("db_name")) dbName = val;
+                    else if (key.equals("db_user")) dbUser = val;
+                    else if (key.equals("db_password")) dbPassword = val.equals("\"\"") ? "" : val;
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Notice: Could not read database config file: " + e.getMessage());
         }
     }
 
     /**
-     * Constructs and returns the JDBC URL.
+     * Builds and returns the MySQL JDBC URL.
      */
     public static String getJdbcUrl() {
         return "jdbc:mysql://" + dbHost + ":" + dbPort + "/" + dbName +
@@ -71,40 +70,29 @@ public class DatabaseConnection {
     }
 
     /**
-     * Establishes and returns an active reusable MySQL JDBC Connection.
-     * @return Connection object
-     * @throws SQLException if connection fails
+     * Opens and returns a connection to the MySQL database.
      */
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(getJdbcUrl(), dbUser, dbPassword);
     }
 
     /**
-     * Tests if the MySQL database is reachable.
+     * Checks if the MySQL database is reachable.
      */
-public static boolean testConnection() {
-    try (Connection conn = getConnection()) {
-
-        System.out.println("MySQL Connected Successfully!");
-        System.out.println("Database: " + dbName);
-
-        return conn != null && !conn.isClosed();
-
-    } catch (SQLException e) {
-
-        System.out.println("MySQL Connection Failed!");
-        e.printStackTrace();
-
-        return false;
+    public static boolean testConnection() {
+        try (Connection conn = getConnection()) {
+            return conn != null && !conn.isClosed();
+        } catch (SQLException e) {
+            System.err.println("Database connection error: " + e.getMessage());
+            return false;
+        }
     }
-}
 
     /**
-     * Automatically ensures all required tables exist in MySQL on application startup.
+     * Creates required tables in MySQL if they do not already exist.
      */
     public static void initializeDatabaseTables() {
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
-            // Table: aircraft
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS aircraft (" +
                     "aircraft_id VARCHAR(20) PRIMARY KEY, " +
                     "model VARCHAR(50) NOT NULL, " +
@@ -112,19 +100,16 @@ public static boolean testConnection() {
                     "capacity INT NOT NULL, " +
                     "airline VARCHAR(50) NOT NULL)");
 
-            // Table: gates
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS gates (" +
                     "gate_number VARCHAR(10) PRIMARY KEY, " +
                     "terminal VARCHAR(10) NOT NULL, " +
                     "is_available BOOLEAN DEFAULT TRUE)");
 
-            // Table: runways
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS runways (" +
                     "runway_id VARCHAR(10) PRIMARY KEY, " +
                     "runway_name VARCHAR(50) NOT NULL, " +
                     "is_available BOOLEAN DEFAULT TRUE)");
 
-            // Table: flights
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS flights (" +
                     "flight_id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "flight_number VARCHAR(20) NOT NULL UNIQUE, " +
@@ -136,7 +121,6 @@ public static boolean testConnection() {
                     "gate_number VARCHAR(10) NULL, " +
                     "runway_id VARCHAR(10) NULL)");
 
-            // Table: passengers
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS passengers (" +
                     "passenger_id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "name VARCHAR(100) NOT NULL, " +
@@ -144,7 +128,6 @@ public static boolean testConnection() {
                     "seat_number VARCHAR(10) NOT NULL, " +
                     "age INT NOT NULL)");
 
-            // Table: baggage
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS baggage (" +
                     "baggage_id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "passenger_name VARCHAR(100) NOT NULL, " +
@@ -152,14 +135,12 @@ public static boolean testConnection() {
                     "weight DOUBLE NOT NULL, " +
                     "status VARCHAR(30) NOT NULL DEFAULT 'Checked-In')");
 
-            // Table: gate_allocations
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS gate_allocations (" +
                     "allocation_id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "flight_number VARCHAR(20) NOT NULL, " +
                     "gate_number VARCHAR(10) NOT NULL, " +
                     "allocated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
 
-            // Table: runway_operations
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS runway_operations (" +
                     "operation_id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "flight_number VARCHAR(20) NOT NULL, " +
@@ -173,14 +154,7 @@ public static boolean testConnection() {
         }
     }
 
-    // Setters for dynamic credential configuration if needed
-    public static void setDbCredentials(String user, String password) {
-        dbUser = user;
-        dbPassword = password;
+    public static String getDbName() {
+        return dbName;
     }
-
-    public static String getDbUser() { return dbUser; }
-    public static String getDbName() { return dbName; }
-    public static String getDbHost() { return dbHost; }
-    public static String getDbPort() { return dbPort; }
 }
