@@ -40,10 +40,10 @@ public class AirportService {
     private final PassengerDAO passengerDAO = new PassengerDAO();
     private final ResourceDAO resourceDAO = new ResourceDAO();
     private final BaggageDAO baggageDAO = new BaggageDAO();
-
+    private final AircraftManager aircraftManager = new AircraftManager();
     private final FlightPriorityQueue<Flight> priorityQueue = new FlightPriorityQueue<>();
     private final GateManager gateManager = new GateManager();
-    private final AircraftManager aircraftManager = new AircraftManager();
+   
     private final RunwayController runwayController = new RunwayController();
     private final ReportGenerator reportGenerator = new ReportGenerator();
 
@@ -245,11 +245,12 @@ public class AirportService {
     }
 
     /**
-     * 10. View Flight Reports: Displays flight counts by status.
+     * 10. View Flight Reports: Displays flight counts by status and the aircraft fleet.
      */
     public void displayFlightReports() {
         List<Flight> flights = flightDAO.getAllFlights();
         reportGenerator.generateFlightStatusReport(flights);
+        aircraftManager.displayFleet();
     }
 
     /**
